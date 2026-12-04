@@ -23,4 +23,20 @@ class ProductGraph
             'name' => $product['name'],
         ]);
     }
+
+    public function purchase(array $purchase): bool
+    {
+        $neo4jClient = $this->databaseManager->getConnection('neo4j');
+
+        $result = $neo4jClient->run(
+            'MATCH (u:User {name: $username}), (p:Product {id: $productId})
+            MERGE (u)-[r:PURCHASED]->(p)
+            RETURN r',
+            [
+                'productId' => $purchase['product_id'],
+                'username' => $purchase['username'],
+            ]);
+
+        return !$result->isEmpty();
+    }
 }
