@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace App\Repositories;
 
 use App\Database\DatabaseManager;
+use stdClass;
 
 class ProductIndex
 {
@@ -24,5 +25,25 @@ class ProductIndex
                 'name' => $product['name'],
             ],
         ]);
+    }
+
+    public function search(string $query): array
+    {
+        $elasticClient = $this->databaseManager->getConnection('elasticsearch');
+
+        $searchQuery = $query === ''
+            ? ['match_all' => new stdClass()]
+            : ['match' => ['name' => $query]];
+
+        $result = $elasticClient->search([
+            'index' => 'products',
+            'body' => [
+                'query' => $searchQuery,
+            ],
+        ]);
+
+        return array_map(function ($hit) {
+            return $hit['_source'];
+        }, $result['hits']['hits']);
     }
 }

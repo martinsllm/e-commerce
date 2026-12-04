@@ -25,7 +25,6 @@ try {
     $createProductController->store();
 } catch (JsonException | InvalidArgumentException $e) {
     http_response_code(422);
-
     echo json_encode([
         'message' => $e->getMessage(),
     ]);
