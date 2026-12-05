@@ -8,12 +8,14 @@ use InvalidArgumentException;
 use RuntimeException;
 use App\Repositories\ProductRepository;
 use App\Repositories\ProductGraph;
+use App\Messaging\PurchasePublisher;
 
 class PurchaseProduct
 {
     public function __construct(
         private ProductRepository $productRepository,
         private ProductGraph $productGraph,
+        private PurchasePublisher $purchasePublisher,
     ) {}
 
     public function handle(mixed $purchase): void
@@ -41,6 +43,8 @@ class PurchaseProduct
         if(!$result) {
             throw new RuntimeException('User not found', 404);
         }
+
+        $this->purchasePublisher->publish($purchase);
 
     }
 }
