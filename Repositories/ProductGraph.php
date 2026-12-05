@@ -39,4 +39,19 @@ class ProductGraph
 
         return !$result->isEmpty();
     }
+
+    public function recommend(string $username): array
+    {
+        $neo4jClient = $this->databaseManager->getConnection('neo4j');
+
+        $result = $neo4jClient->run(
+            'MATCH (u:User {name: $username})-[:AMIZADE]-(friend:User)-[:PURCHASED]->(p:Product)
+            WHERE NOT (u)-[:PURCHASED]->(p)
+            RETURN p.id AS id, p.name AS name, count(DISTINCT friend) AS score
+            ORDER BY score DESC',
+            ['username' => $username]
+        );
+
+        return $result->toRecursiveArray();
+    }
 }

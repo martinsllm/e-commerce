@@ -27,6 +27,7 @@ class SearchProductController
             $this->json(405, [
                 'error' => 'Method not allowed',
             ]);
+            return;
         }
 
         try {
