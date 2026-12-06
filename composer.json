@@ -2,7 +2,7 @@
     "name": "lucas/e-commerce",
     "autoload": {
         "psr-4": {
-            "App\\": "./"
+            "App\\": "src/"
         }
     },
     "require": {
