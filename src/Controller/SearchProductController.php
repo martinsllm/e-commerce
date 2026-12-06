@@ -4,29 +4,18 @@ declare(strict_types=1);
 
 namespace App\Controller;
 
-use InvalidArgumentException;
-use JsonException;
+use Throwable;
 use App\Repositories\ProductIndex;
 
-class SearchProductController
+class SearchProductController extends BaseController
 {
     public function __construct(
         private ProductIndex $productIndex,
     ) {}
 
-    private function json(int $status, array $body): void
-    {
-        header('Content-Type: application/json');
-        http_response_code($status);
-        echo json_encode($body, JSON_THROW_ON_ERROR);
-    }
-
     public function search(): void
     {
-        if($_SERVER['REQUEST_METHOD'] !== 'GET') {
-            $this->json(405, [
-                'error' => 'Method not allowed',
-            ]);
+        if (!$this->requireMethod('GET')) {
             return;
         }
 
@@ -38,10 +27,8 @@ class SearchProductController
             $this->json(200, [
                 'products' => $products,
             ]);
-        } catch (JsonException | InvalidArgumentException $e) {
-            $this->json(422, [
-                'error' => $e->getMessage(),
-            ]);
+        } catch (Throwable $e) {
+            $this->handleException($e);
         }
     }
 }
